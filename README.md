@@ -1,31 +1,31 @@
 # ode-solver
 
-![language](https://img.shields.io/badge/language-C99-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![Language](https://img.shields.io/badge/Language-C99-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-a lightweight C library (`odeslv`) for the numerical integration of ordinary differential equations (ODEs).
+A lightweight C library (`odeslv`) for the numerical integration of ordinary differential equations (ODEs).
 
-> [!note]
-> this project is a work in progress.
-
-<br>
-
-## features
-
-- explicit solvers for systems of first-order ODEs
-- fixed and adaptive step size methods
-- user-defined inputs and parameters
+> [!NOTE]
+> This project is a work in progress.
 
 <br>
 
-## getting started
+## Features
 
-### prerequisites
+- Explicit solvers for systems of first-order ODEs
+- Fixed and adaptive step size methods
+- User-defined inputs and parameters
 
-- C99 compiler (the makefile uses `gcc`)
+<br>
+
+## Getting Started
+
+### Prerequisites
+
+- C99 compiler (the Makefile uses `gcc`)
 - `make`
 
-### build
+### Build
 
 ```sh
 git clone https://github.com/code-crown/ode-solver.git
@@ -33,11 +33,11 @@ cd ode-solver
 make
 ```
 
-the shared library is written to `bin/` (`.so`, `.dylib` or `.dll`, depending on the platform).
+The shared library is written to `bin/` (`.so`, `.dylib` or `.dll`, depending on the platform).
 
 <br>
 
-## usage
+## Usage
 
 ```c
 #include <stdio.h>
@@ -68,23 +68,23 @@ int main(void) {
 
 ## API
 
-every solver advances the state `xk` and the time `t` by one step:
+Every solver advances the state `xk` and the time `t` by one step:
 
 ```c
 void ode4(ode_function fun, double *t, double xk[], double u[],
           int dim, double *dt, void *parameters);
 ```
 
-| function | method | step size |
+| Function | Method | Step size |
 |:---|:---|:---|
-| `ode1` | forward euler | fixed |
-| `ode2` | heun | fixed |
-| `ode4` | classic runge-kutta (RK4) | fixed |
-| `ode45` | dormand-prince | adaptive, updates `dt` |
+| `ode1` | Forward Euler | Fixed |
+| `ode2` | Heun | Fixed |
+| `ode4` | Classic Runge-Kutta (RK4) | Fixed |
+| `ode45` | Dormand-Prince | Adaptive, updates `dt` |
 
 <br>
 
-## examples
+## Examples
 
 `examples/stm.c` simulates a single-track vehicle model.
 
@@ -95,6 +95,6 @@ make stm
 
 <br>
 
-## license
+## License
 
-distributed under the MIT license. see [license](LICENSE) for details.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
