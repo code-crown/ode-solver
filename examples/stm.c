@@ -42,8 +42,8 @@ int main(void) {
     
     double time = 0.000;
     double time2 = 0.000;
-    double t_end = 2;   // [s]
-    double dt = 0.001;
+    double t_end = 5;   // [s]
+    double dt = 0.1;
     double u[] = {0.2}; // input steering angle at axle front [rad]
 
     printf("%f\t%f\t%f\t%f\n", time, dt, xk_ode2[0], xk_ode45[0]);
@@ -59,8 +59,10 @@ int main(void) {
 
 void stm(double t, const double x[], double dx[], double u[], void *parameters) {
     struct parameters *p = (struct parameters *)parameters;
+    
+    double delta = (t >= 2) ? u[0] : 0.00;
 
-    // system behavior
+    // system behavior<D-s><D-s><D-s>
     double a11 = -(p->c_alpha[0] * pow(p->l_f,2) + p->c_alpha[1] * pow(p->l_r,2))/(x[2] * p->inertia_z);
     double a12 = -(p->c_alpha[0] - p->c_alpha[1])/(x[2] * p->inertia_z);
     double a21 = -1.0 - (p->c_alpha[0] * p->l_f - p->c_alpha[1] * p->l_r)/(pow(x[2],2) * p->mass);
@@ -71,8 +73,8 @@ void stm(double t, const double x[], double dx[], double u[], void *parameters) 
     double b21 = p->c_alpha[0] / (x[2] * p->mass);
 
     //compute output values
-    dx[0] = a11 * x[0] + a12 * x[1] + b11 * u[0];       // yaw acceleration [rad/s^2]
-    dx[1] = a21 * x[0] + a22 * x[1] + b21 * u[0];       //sideslip angle velocity [rad/s]
+    dx[0] = a11 * x[0] + a12 * x[1] + b11 * delta;       // yaw acceleration [rad/s^2]
+    dx[1] = a21 * x[0] + a22 * x[1] + b21 * delta;       //sideslip angle velocity [rad/s]
     dx[2] = 0.00;                                       // longitudinal acceleration
 };
 
