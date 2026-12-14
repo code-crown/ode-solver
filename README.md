@@ -1,82 +1,100 @@
-# ode-solver Library (odeslv)
-A lightweight, high-performance C library for numerical integration of Ordinary Differential Equations (ODEs). It provides implementations of explicit single-step and multi-stage integration methods (such as Forward Euler and the classic 4th-order Runge-Kutta method) optimized for simulation systems, physical models, and control applications.
+# ode-solver
 
+![Language](https://img.shields.io/badge/Language-C99-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-## What is this library?
+A lightweight C library (`odeslv`) for the numerical integration of ordinary differential equations (ODEs).
 
-odeslv is a shared C library designed to solve systems of first-order ordinary differential equations. It is structured to handle time-dependent state updates cleanly, allowing users to pass custom parameters and control inputs to their system dynamics functions.
+> [!NOTE]
+> This project is a work in progress.
 
-The repository includes:
+<br>
 
-- odeslv.h & odeslv.c: Core solver functions (ode1 for Forward Euler and ode4 for 4th-order Runge-Kutta).
+## Features
 
-- Makefile: Automation script for compiling the shared library and building runnable example binaries.
+- Explicit solvers for systems of first-order ODEs
+- Fixed and adaptive step size methods
+- User-defined inputs and parameters
 
-- Examples: Demonstration programs (e.g., single-track vehicle dynamics models) showing how to link against the library.
+<br>
 
+## Getting Started
 
-## What Type of Input Equations Are Required?
+### Prerequisites
 
-The library expects systems formulated as a set of first-order ordinary differential equations in explicit form:
+- C99 compiler (the Makefile uses `gcc`)
+- `make`
 
-$$\frac{d\mathbf{x}}{dt} = \mathbf{f}(t, \mathbf{x}, \mathbf{u}, \text{parameters})$$
+### Build
 
-Your input function must conform to the ode_function signature defined in odeslv.h:
+```sh
+git clone https://github.com/code-crown/ode-solver.git
+cd ode-solver
+make
+```
 
-typedef void(*ode_function)(double t, const double x[], double dx[], double u[], void *parameters);
+The shared library is written to `bin/` (`.so`, `.dylib` or `.dll`, depending on the platform).
 
-Where:
+<br>
 
-- t: Current time (double).
+## Usage
 
-- x[]: Input array representing the current state vector of dimension dim (const double[]).
+```c
+#include <stdio.h>
+#include "odeslv.h"
 
-- dx[]: Output array where your function must write the computed derivatives (double[]).
+/* dx/dt = -k * x */
+static void decay(double t, const double x[], double dx[], double u[], void *parameters) {
+    (void)t;
+    (void)u;
+    double k = *(double *)parameters;
+    dx[0] = -k * x[0];
+}
 
-- u[]: Array of external control inputs or driving forces (double[]).
+int main(void) {
+    double t = 0.0, dt = 0.01, k = 2.0;
+    double x[1] = { 1.0 };
 
-- parameters: Pointer to a user-defined structure containing constant parameters (e.g., physical constants, vehicle dimensions, coefficients) (void *).
+    while (t < 1.0) {
+        ode4(decay, &t, x, NULL, 1, &dt, &k);
+    }
 
+    printf("x(%.2f) = %f\n", t, x[0]);
+    return 0;
+}
+```
 
-## How to Build and Use
+<br>
 
-1. Build the Library
+## API
 
-    To compile the shared library (libodeslv.so) inside the bin/ directory, run:
+Every solver advances the state `xk` and the time `t` by one step:
 
-    ```console
-    make
-    ```
+```c
+void ode4(ode_function fun, double *t, double xk[], double u[],
+          int dim, double *dt, void *parameters);
+```
 
-2. Build and Run Examples
+| Function | Method | Step size |
+|:---|:---|:---|
+| `ode1` | Forward Euler | Fixed |
+| `ode2` | Heun | Fixed |
+| `ode4` | Classic Runge-Kutta (RK4) | Fixed |
+| `ode45` | Dormand-Prince | Adaptive, updates `dt` |
 
-    The project is set up to compile example programs located in the examples/ directory. For example, if you have an example source file named examples/main.c, you can build it by typing:
+<br>
 
-    ```console
-    make <name>
-    ```
+## Examples
 
+`examples/stm.c` simulates a single-track vehicle model.
 
-    This command compiles <name>.c, links it dynamically against libodeslv.so, and places the executable binary inside bin/.
+```sh
+make stm
+./bin/stm
+```
 
-3. Run the Binary
-
-    Due to the built-in RPATH configuration ($ORIGIN on Linux, @loader_path on macOS), the binary can locate the shared library directly from the bin/ folder without needing manual LD_LIBRARY_PATH exports. Run it from the root directory or inside bin/:
-
-    ```console
-    ./bin/main
-    ```
-
-
-4. Cleanup
-
-    To remove all compiled object files and binaries, run:
-
-    ```console
-    make clean
-    ```
-
+<br>
 
 ## License
 
-MIT License. See the LICENSE file for details.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
