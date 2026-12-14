@@ -1,6 +1,7 @@
 bin/
 obj/
 *.exe
+*.csv
 *.vscode/
 *.o
 *.dSYM/
