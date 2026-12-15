@@ -22,7 +22,7 @@ void ode2(ode_function fun, double *t, double xk[], double u[], int dim, double 
 
     fun(*t, xk, k1, u, parameters);
 
-    for(int i = 0; i < dim; i++) {xk_temp[i] = xk[i] + 0.5 * k1[i] * (*dt);}
+    for(int i = 0; i < dim; i++) {xk_temp[i] = xk[i] + (*dt) * k1[i];}
     fun(*t + *dt, xk_temp, k2, u, parameters);
 
     for(int i = 0; i < dim; i++) {
