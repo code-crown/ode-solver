@@ -14,7 +14,7 @@ Fixed-step and adaptive Runge-Kutta methods behind one simple interface.
 [Solvers](#solvers) &nbsp;&middot;&nbsp;
 [API](#api) &nbsp;&middot;&nbsp;
 [Adaptive stepping](#adaptive-stepping) &nbsp;&middot;&nbsp;
-[Example](#example)
+[Examples](#examples)
 
 <br>
 
@@ -145,7 +145,35 @@ while (t_end - t > 1e-9) {
 > [!IMPORTANT]
 > The tolerances are fixed in the source code. If a step is rejected and the next step size would fall below the minimum, `ode45` ends the program with `exit(EXIT_FAILURE)`.
 
-## Example
+## Examples
+
+### Van der Pol oscillator
+
+[`examples/vdp.c`](examples/vdp.c) computes the phase portrait of the Van der Pol oscillator
+
+$$
+\ddot{x} - \mu \left(1 - x^2\right) \dot{x} + x = 0
+$$
+
+with `ode45`. It starts 576 trajectories on a grid. The damping adds energy for $|x| < 1$ and removes it for $|x| > 1$, so all of them end up on the same limit cycle.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/vdp-dark.svg">
+  <img src="docs/vdp-light.svg" alt="Phase portrait of the Van der Pol oscillator: trajectories from inside and outside approach one closed limit cycle" width="70%">
+</picture>
+
+<sub>Computed with <code>examples/vdp.c</code>. Arrows show the direction of motion.</sub>
+
+</div>
+
+```sh
+make vdp
+./bin/vdp
+```
+
+### Single-track vehicle model
 
 [`examples/stm.c`](examples/stm.c) simulates the response of a linear single-track vehicle model to a steering step based on DIN ISO 7401. It runs all four solvers with step sizes from 1 to 180 ms and records the states, the computation time and the stability limit of each fixed-step method.
 
@@ -154,7 +182,7 @@ make stm
 ./bin/stm
 ```
 
-The results are written as CSV files to `examples/results/`.
+Both examples write their results as CSV files to `examples/results/`.
 
 ## Project structure
 
@@ -165,6 +193,7 @@ ode-solver
 │   └── odeslv.c          Solvers
 ├── examples
 │   ├── stm.c             Single-track vehicle model
+│   ├── vdp.c             Van der Pol oscillator
 │   └── results           CSV output
 ├── docs                  Figures
 └── Makefile
