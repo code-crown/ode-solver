@@ -12,18 +12,20 @@ BIN = bin
 ifeq ($(OS),Windows_NT)
     MKDIR_OBJ = if not exist $(OBJ) mkdir $(OBJ)
     MKDIR_BIN = if not exist $(BIN) mkdir $(BIN)
+    RM_ALL = if exist $(OBJ) rmdir /s /q $(OBJ) & if exist $(BIN) rmdir /s /q $(BIN)
     LIB_EXT = dll
     LIB_LDFLAGS = -L$(BIN) -lodeslv
 else
     MKDIR_OBJ = mkdir -p $(OBJ)
     MKDIR_BIN = mkdir -p $(BIN)
+    RM_ALL = rm -rf $(OBJ) $(BIN)
     UNAME_S := $(shell uname -s)
     ifeq ($(UNAME_S),Darwin)
         LIB_EXT = dylib
         LIB_LDFLAGS = -L$(BIN) -lodeslv -Wl,-rpath,@executable_path/$(BIN)
     else
         LIB_EXT = so
-        LIB_LDFLAGS = -L$(BIN) -lodeslv -Wl,-rpath,'$$ORIGIN/$(BIN)'
+        LIB_LDFLAGS = -L$(BIN) -lodeslv -Wl,-rpath,'$$ORIGIN/$(BIN)' -lm
     endif
 endif
 
@@ -55,6 +57,6 @@ $(TARGET): $(OBJ)/odeslv.o
 
 # clean build artifacts
 clean:
-	rm -rf obj bin
+	$(RM_ALL)
 
 .PHONY: all clean

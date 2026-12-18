@@ -105,8 +105,8 @@ int main(void) {
     bmw5.mass = 1600.004;
     bmw5.l_f = 1.466;
     bmw5.l_r = 1.509;
-    bmw5.pky1 = -25.376280505938563;
-    bmw5.pky2 = 2.0604900161557698;
+    bmw5.pky1 = -25.4;
+    bmw5.pky2 = 2.06;
     bmw5.fz0 = 5350.0;
     bmw5.static_loads[0] = 3921.3656;
     bmw5.static_loads[1] = 3921.3656;
