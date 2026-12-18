@@ -170,6 +170,17 @@ ode4     3.1e-07
 ode45    1.0e-09
 ```
 
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/sdof-dark.svg">
+  <img src="docs/sdof-light.svg" alt="Left: displacement of the oscillator with ode1, ode4 and the exact solution. Right: largest error of all four solvers over time" width="100%">
+</picture>
+
+<sub>Computed with <code>examples/sdof.c</code>. <code>ode4</code> lies on the exact solution, <code>ode1</code> decays too slowly.</sub>
+
+</div>
+
 ### Van der Pol oscillator
 
 [`examples/vdp.c`](examples/vdp.c) computes the phase portrait of the Van der Pol oscillator
@@ -199,6 +210,17 @@ make vdp
 ### Single-track vehicle model
 
 [`examples/stm.c`](examples/stm.c) simulates the response of a linear single-track vehicle model to a steering step based on DIN ISO 7401. It runs all four solvers with step sizes from 1 to 180 ms and records the states, the computation time and the stability limit of each fixed-step method.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stm-dark.svg">
+  <img src="docs/stm-light.svg" alt="Yaw rate after a steering step for ode1, ode2 and ode4. Left: step size 90 ms. Right: step size 180 ms, ode1 oscillates strongly" width="100%">
+</picture>
+
+<sub>Computed with <code>examples/stm.c</code>. The reference is <code>ode45</code> with an output interval of 1 ms. <code>ode1</code> becomes unstable at a step size of 187 ms.</sub>
+
+</div>
 
 ```sh
 make stm
