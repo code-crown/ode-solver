@@ -215,10 +215,10 @@ make vdp
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/stm-dark.svg">
-  <img src="docs/stm-light.svg" alt="Yaw rate after a steering step for ode1, ode2 and ode4. Left: step size 90 ms. Right: step size 180 ms, ode1 oscillates strongly" width="100%">
+  <img src="docs/stm-light.svg" alt="Left: yaw rate and sideslip angle after a steering step. Right: largest yaw rate error of all four solvers over time" width="100%">
 </picture>
 
-<sub>Computed with <code>examples/stm.c</code>. The reference is <code>ode45</code> with an output interval of 1 ms. <code>ode1</code> becomes unstable at a step size of 187 ms.</sub>
+<sub>Computed with <code>examples/stm.c</code>. The reference is <code>ode4</code> with a step size of 1 ms.</sub>
 
 </div>
 
