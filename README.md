@@ -147,6 +147,8 @@ while (t_end - t > 1e-9) {
 
 ## Examples
 
+The examples are ordered from simple to more complex.
+
 ### Single mass oscillator
 
 [`examples/sdof.c`](examples/sdof.c) is the best place to start. It simulates the free vibration of a damped mass on a spring
@@ -207,9 +209,35 @@ make vdp
 ./bin/vdp
 ```
 
+### Lorenz attractor
+
+[`examples/lorenz.c`](examples/lorenz.c) solves the Lorenz system [[1]](#references), the best-known example of chaos
+
+$$
+\dot{x} = \sigma (y - x), \qquad \dot{y} = x (\rho - z) - y, \qquad \dot{z} = x y - \beta z
+$$
+
+for two trajectories that start only $10^{-8}$ apart. The distance grows exponentially on average until both follow completely different paths.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/lorenz-dark.svg">
+  <img src="docs/lorenz-light.svg" alt="Left: two trajectories on the Lorenz attractor. Right: their distance grows from 1e-8 until both paths split at about t = 31" width="100%">
+</picture>
+
+<sub>Computed with <code>examples/lorenz.c</code>. Gray: both trajectories still lie on top of each other. Blue and orange: after the split.</sub>
+
+</div>
+
+```sh
+make lorenz
+./bin/lorenz
+```
+
 ### Arenstorf orbit
 
-[`examples/arenstorf.c`](examples/arenstorf.c) computes a periodic orbit of a satellite around the earth and the moon, a classic benchmark for ODE solvers [[1]](#references). After one period the satellite has to be back at its start, so the remaining distance shows the error directly.
+[`examples/arenstorf.c`](examples/arenstorf.c) computes a periodic orbit of a satellite around the earth and the moon, a classic benchmark for ODE solvers [[2, 3]](#references). After one period the satellite has to be back at its start, so the remaining distance shows the error directly.
 
 <div align="center">
 
@@ -267,19 +295,22 @@ ode-solver
 │   ├── odeslv.h          Public interface
 │   └── odeslv.c          Solvers
 ├── examples
-│   ├── arenstorf.c       Satellite orbit around earth and moon
 │   ├── sdof.c            Single mass oscillator
-│   ├── stm.c             Single-track vehicle model
 │   ├── vdp.c             Van der Pol oscillator
+│   ├── lorenz.c          Lorenz attractor
+│   ├── arenstorf.c       Satellite orbit around earth and moon
+│   ├── stm.c             Single-track vehicle model
 │   └── results           CSV output
 ├── docs                  Figures
+├── NOTES.md              Known weaknesses and ideas for later
 └── Makefile
 ```
 
 ## References
 
-1. E. Hairer, S. P. Nørsett, G. Wanner: *Solving Ordinary Differential Equations I: Nonstiff Problems*, 2nd edition, Springer, 1993, page 129. [doi:10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1)
-2. R. F. Arenstorf: *Periodic Solutions of the Restricted Three Body Problem Representing Analytic Continuations of Keplerian Elliptic Motions*, American Journal of Mathematics 85 (1), 1963, pages 27-35.
+1. E. N. Lorenz: *Deterministic Nonperiodic Flow*, Journal of the Atmospheric Sciences 20 (2), 1963, pages 130-141.
+2. E. Hairer, S. P. Nørsett, G. Wanner: *Solving Ordinary Differential Equations I: Nonstiff Problems*, 2nd edition, Springer, 1993, page 129. [doi:10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1)
+3. R. F. Arenstorf: *Periodic Solutions of the Restricted Three Body Problem Representing Analytic Continuations of Keplerian Elliptic Motions*, American Journal of Mathematics 85 (1), 1963, pages 27-35.
 
 ## Used by
 
