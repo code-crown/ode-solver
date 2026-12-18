@@ -147,6 +147,29 @@ while (t_end - t > 1e-9) {
 
 ## Examples
 
+### Single mass oscillator
+
+[`examples/sdof.c`](examples/sdof.c) is the best place to start. It simulates the free vibration of a damped mass on a spring
+
+$$
+m \ddot{x} + c \dot{x} + k x = 0
+$$
+
+with all four solvers and compares them with the exact solution. The mass starts 0.1 m from its rest position, the step size is 10 ms:
+
+```sh
+make sdof
+./bin/sdof
+```
+
+```text
+solver   largest error [m]
+ode1     2.5e-02
+ode2     6.2e-04
+ode4     3.1e-07
+ode45    1.0e-09
+```
+
 ### Van der Pol oscillator
 
 [`examples/vdp.c`](examples/vdp.c) computes the phase portrait of the Van der Pol oscillator
@@ -182,7 +205,7 @@ make stm
 ./bin/stm
 ```
 
-Both examples write their results as CSV files to `examples/results/`.
+All examples write their results as CSV files to `examples/results/`.
 
 ## Project structure
 
@@ -192,6 +215,7 @@ ode-solver
 │   ├── odeslv.h          Public interface
 │   └── odeslv.c          Solvers
 ├── examples
+│   ├── sdof.c            Single mass oscillator
 │   ├── stm.c             Single-track vehicle model
 │   ├── vdp.c             Van der Pol oscillator
 │   └── results           CSV output
