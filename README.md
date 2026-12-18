@@ -1,31 +1,48 @@
+<div align="center">
+
 # ode-solver
 
-![Language](https://img.shields.io/badge/Language-C99-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+**A lightweight C library for ordinary differential equations**
 
-A lightweight C library (`odeslv`) for the numerical integration of ordinary differential equations (ODEs).
+Fixed-step and adaptive Runge-Kutta methods behind one simple interface.
 
-> [!NOTE]
-> This project is a work in progress.
+![Language](https://img.shields.io/badge/C99-257de0?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-257de0?style=flat-square)
+![Platforms](https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-59636e?style=flat-square)
 
-<br>
-
-## Features
-
-- Explicit solvers for systems of first-order ODEs
-- Fixed and adaptive step size methods
-- User-defined inputs and parameters
+[Quick start](#quick-start) &nbsp;&middot;&nbsp;
+[Solvers](#solvers) &nbsp;&middot;&nbsp;
+[API](#api) &nbsp;&middot;&nbsp;
+[Adaptive stepping](#adaptive-stepping) &nbsp;&middot;&nbsp;
+[Example](#example)
 
 <br>
 
-## Getting Started
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/solvers-dark.svg">
+  <img src="docs/solvers-light.svg" alt="Left: error over step size for ode1, ode2 and ode4. Right: ode45 solution of a Van der Pol oscillator with its step size" width="100%">
+</picture>
 
-### Prerequisites
+<sub>Both figures were computed with this library. Dots mark the individual runs on the left and the accepted steps on the right.</sub>
 
-- C99 compiler (the Makefile uses `gcc`)
-- `make`
+</div>
 
-### Build
+## Overview
+
+`odeslv` integrates systems of first-order differential equations of the form
+
+$$
+\dot{x} = f(t, x, u, p)
+$$
+
+with the state $x$, an optional input $u$ and your own parameters $p$. You write the right-hand side as a C function, the solver advances the state step by step.
+
+- **One interface:** all solvers share the same signature, so switching the method means changing one name
+- **Fixed or adaptive:** constant steps for predictable run time, or automatic step size control
+- **You own the loop:** every call performs exactly one step, so it fits into any simulation loop
+- **Small:** plain C99, one source file, no heap allocation, no dependencies beyond the standard library
+
+## Quick start
 
 ```sh
 git clone https://github.com/code-crown/ode-solver.git
@@ -33,21 +50,20 @@ cd ode-solver
 make
 ```
 
-The shared library is written to `bin/` (`.so`, `.dylib` or `.dll`, depending on the platform).
+This builds the shared library in `bin/`. You need `gcc` and `make`. On Windows, build from PowerShell or the command prompt, not from Git Bash.
 
-<br>
-
-## Usage
+The following program solves an exponential decay and compares it with the exact solution:
 
 ```c
+#include <math.h>
 #include <stdio.h>
 #include "odeslv.h"
 
-/* dx/dt = -k * x */
+// dx/dt = -k * x
 static void decay(double t, const double x[], double dx[], double u[], void *parameters) {
     (void)t;
     (void)u;
-    double k = *(double *)parameters;
+    const double k = *(const double *)parameters;
     dx[0] = -k * x[0];
 }
 
@@ -55,46 +71,109 @@ int main(void) {
     double t = 0.0, dt = 0.01, k = 2.0;
     double x[1] = { 1.0 };
 
-    while (t < 1.0) {
+    for (int i = 0; i < 100; i++) {
         ode4(decay, &t, x, NULL, 1, &dt, &k);
     }
 
-    printf("x(%.2f) = %f\n", t, x[0]);
+    printf("x(%.2f) = %.6f, exact: %.6f\n", t, x[0], exp(-k * t));
     return 0;
 }
 ```
 
-<br>
+## Solvers
+
+| Function | Method | Order | Evaluations per step | Step size |
+|:---|:---|:---:|:---:|:---:|
+| `ode1` | Forward Euler | 1 | 1 | fixed |
+| `ode2` | Heun | 2 | 2 | fixed |
+| `ode4` | Classic Runge-Kutta | 4 | 4 | fixed |
+| `ode45` | Dormand-Prince | 5 | 7, plus 6 per rejected attempt | adaptive |
+
+The order describes how quickly the error shrinks with the step size. Halving the step reduces the error of `ode1` by a factor of about 2, of `ode2` by about 4 and of `ode4` by about 16.
+
+> [!TIP]
+> `ode4` is a good default for a fixed time grid. Choose `ode45` when the solution alternates between fast and slow phases. All methods are explicit and therefore not intended for stiff systems.
 
 ## API
 
-Every solver advances the state `xk` and the time `t` by one step:
+All declarations are in [`src/odeslv.h`](src/odeslv.h). Every solver has the same signature and advances `t` and `xk` in place:
 
 ```c
 void ode4(ode_function fun, double *t, double xk[], double u[],
           int dim, double *dt, void *parameters);
 ```
 
-| Function | Method | Step size |
-|:---|:---|:---|
-| `ode1` | Forward Euler | Fixed |
-| `ode2` | Heun | Fixed |
-| `ode4` | Classic Runge-Kutta (RK4) | Fixed |
-| `ode45` | Dormand-Prince | Adaptive, updates `dt` |
+| Argument | Description |
+|:---|:---|
+| `fun` | Right-hand side of the differential equation |
+| `t` | Current time, advanced by one step |
+| `xk` | State vector, overwritten with the new state |
+| `u` | Input vector, constant during the step, may be `NULL` if unused |
+| `dim` | Number of states |
+| `dt` | Step size, updated by `ode45` only |
+| `parameters` | Pointer to your own data, passed through to `fun` |
 
-<br>
+The right-hand side writes the derivatives to `dx`:
 
-## Examples
+```c
+typedef void (*ode_function)(double t, const double x[], double dx[],
+                             double u[], void *parameters);
+```
 
-`examples/stm.c` simulates a single-track vehicle model.
+## Adaptive stepping
+
+`ode45` estimates its error in every step. If the error is too large, the step is repeated with a smaller step size. Afterwards `dt` holds the suggestion for the next step.
+
+To stop exactly at a given time, limit the step before each call:
+
+```c
+double h = dt;
+
+while (t_end - t > 1e-9) {
+    h = fmin(h, t_end - t);
+    ode45(fun, &t, x, u, dim, &h, &p);
+}
+```
+
+| Setting | Value |
+|:---|:---:|
+| Absolute tolerance | `1e-6` |
+| Relative tolerance | `1e-5` |
+| Step size change per attempt | factor 0.2 to 5 |
+| Smallest step size | `1e-12` |
+
+> [!IMPORTANT]
+> The tolerances are fixed in the source code. If a step is rejected and the next step size would fall below the minimum, `ode45` ends the program with `exit(EXIT_FAILURE)`.
+
+## Example
+
+[`examples/stm.c`](examples/stm.c) simulates the response of a linear single-track vehicle model to a steering step based on DIN ISO 7401. It runs all four solvers with step sizes from 1 to 180 ms and records the states, the computation time and the stability limit of each fixed-step method.
 
 ```sh
 make stm
 ./bin/stm
 ```
 
-<br>
+The results are written as CSV files to `examples/results/`.
+
+## Project structure
+
+```text
+ode-solver
+├── src
+│   ├── odeslv.h          Public interface
+│   └── odeslv.c          Solvers
+├── examples
+│   ├── stm.c             Single-track vehicle model
+│   └── results           CSV output
+├── docs                  Figures
+└── Makefile
+```
+
+## Used by
+
+[mf52-tire-model](https://github.com/code-crown/mf52-tire-model), a Magic Formula 5.2 tire model in C, uses this library for its transient tire dynamics example.
 
 ## License
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+Released under the [MIT License](LICENSE).
