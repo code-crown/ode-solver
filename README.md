@@ -207,6 +207,36 @@ make vdp
 ./bin/vdp
 ```
 
+### Arenstorf orbit
+
+[`examples/arenstorf.c`](examples/arenstorf.c) computes a periodic orbit of a satellite around the earth and the moon, a classic benchmark for ODE solvers [[1]](#references). After one period the satellite has to be back at its start, so the remaining distance shows the error directly.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/arenstorf-dark.svg">
+  <img src="docs/arenstorf-light.svg" alt="Left: closed orbit of a satellite around earth and moon. Right: step size of ode45, small close to the moon and large in between" width="100%">
+</picture>
+
+<sub>Computed with <code>examples/arenstorf.c</code>. The orbit is shown in a frame that rotates with the earth and the moon.</sub>
+
+</div>
+
+```sh
+make arenstorf
+./bin/arenstorf
+```
+
+```text
+solver    steps   evaluations   distance to start
+ode45       117          1035   7.2e-04
+ode4       1000          4000   7.9e+00
+ode4      10000         40000   1.8e-02
+ode4      30000        120000   4.8e-04
+```
+
+Close to the moon the step size has to be small, everywhere else it can be large. `ode45` adapts to this, while `ode4` needs more than 100 times as many evaluations for a similar accuracy. A distance of 1 corresponds to the distance between the earth and the moon.
+
 ### Single-track vehicle model
 
 [`examples/stm.c`](examples/stm.c) simulates the response of a linear single-track vehicle model to a steering step based on DIN ISO 7401. It runs all four solvers with step sizes from 1 to 180 ms and records the states, the computation time and the stability limit of each fixed-step method.
@@ -237,6 +267,7 @@ ode-solver
 │   ├── odeslv.h          Public interface
 │   └── odeslv.c          Solvers
 ├── examples
+│   ├── arenstorf.c       Satellite orbit around earth and moon
 │   ├── sdof.c            Single mass oscillator
 │   ├── stm.c             Single-track vehicle model
 │   ├── vdp.c             Van der Pol oscillator
@@ -244,6 +275,11 @@ ode-solver
 ├── docs                  Figures
 └── Makefile
 ```
+
+## References
+
+1. E. Hairer, S. P. Nørsett, G. Wanner: *Solving Ordinary Differential Equations I: Nonstiff Problems*, 2nd edition, Springer, 1993, page 129. [doi:10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1)
+2. R. F. Arenstorf: *Periodic Solutions of the Restricted Three Body Problem Representing Analytic Continuations of Keplerian Elliptic Motions*, American Journal of Mathematics 85 (1), 1963, pages 27-35.
 
 ## Used by
 
